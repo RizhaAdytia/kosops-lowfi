@@ -1,69 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:tes/features/activity_log/bloc/activity_log_bloc.dart';
 
 class ActivityLogScreen extends StatelessWidget {
   const ActivityLogScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ActivityLogBloc()..add(const ActivityLogEvent.load()),
-      child: const ActivityLogView(),
-    );
-  }
-}
+    // Di Admin Panel, screen ini tidak butuh AppBar sendiri
+    final bool isStandalone = ModalRoute.of(context)?.isFirst ?? false;
 
-class ActivityLogView extends StatelessWidget {
-  const ActivityLogView({super.key});
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<ActivityLogBloc, ActivityLogState>(
-        builder: (context, state) {
-          if (state.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state.error != null) {
-            return Center(child: Text(state.error!));
-          }
-          if (state.logs.isEmpty) {
-            return const Center(
-              child: Text(
-                'Belum ada aktivitas yang tercatat.',
-                style: TextStyle(color: Colors.grey, fontSize: 16),
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.read<ActivityLogBloc>().add(const ActivityLogEvent.load());
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.all(8.0),
-              itemCount: state.logs.length,
-              itemBuilder: (context, index) {
-                final log = state.logs[index];
-                final isBerangkat = log.action == 'Berangkat';
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: (isBerangkat ? Colors.orange : Colors.green).withOpacity(0.1),
-                      child: Icon(
-                        isBerangkat ? Icons.arrow_upward : Icons.arrow_downward,
-                        color: isBerangkat ? Colors.orange : Colors.green,
-                      ),
+      backgroundColor: Colors.white,
+      appBar: isStandalone
+          ? AppBar(
+              backgroundColor: Colors.grey[300],
+              title: const Text('Log Aktivitas'),
+              elevation: 0,
+            )
+          : null,
+      body: ListView.builder(
+        padding: const EdgeInsets.all(8.0),
+        itemCount: 15, // Menampilkan 15 item placeholder
+        itemBuilder: (context, index) {
+          final isEven = index % 2 == 0;
+          return Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            height: 70,
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  // Placeholder for Icon
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isEven ? Colors.grey[300] : Colors.grey[400],
                     ),
-                    title: Text('${log.userName} - ${log.action}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text(DateFormat('d MMM yyyy, HH:mm').format(log.timestamp)),
                   ),
-                );
-              },
+                  const SizedBox(width: 16),
+                  // Placeholder for Text
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(height: 14, width: 200, color: Colors.grey[350]),
+                        const SizedBox(height: 8),
+                        Container(height: 12, width: 120, color: Colors.grey[300]),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

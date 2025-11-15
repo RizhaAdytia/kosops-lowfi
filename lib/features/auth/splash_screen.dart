@@ -153,7 +153,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
               child: const Padding(
                 padding: EdgeInsets.only(bottom: 40),
                 child: Text(
-                  'Apps by Rizma Indra',
+                  'Apps by Rizha Adytia',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
